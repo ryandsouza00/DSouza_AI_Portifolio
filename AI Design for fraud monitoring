@@ -1,0 +1,38 @@
+#AI Design for fraud monitoring
+
+What are the features in this AI
+•	Transaction Amount
+•	Transaction Type
+•	Time of Transaction
+•	Device Used
+•	Location
+•	Previous Fraudulent Transaction
+•	Account Age
+•	Number of Transaction
+
+What outcome will the model learn to predict?
+• Fraud detected yes/no
+
+What would training data contain?
+• The training data would have the features mentioned in answer 1 but not all the data it would be 80% of the data after it has passed through quality check.
+
+Why is the testing data kept seperated?
+• Testing data should be kept separated because the is the data the model shouldn't see. This is because we want to measure the accuracy, precision and recall of the model.
+
+What is a possible false positive this model could produce?
+• A false positive this model could have is that it could detect an account as fraudulent, but the account is not fraudulent. For example, for the transaction T3 data is missing, so the model could flag it as fraudulent, but it may not be fraudulent based on account age.
+
+What is a possible false negitive this model could produce?
+• A false negative could be the model doesn't recognize that the account is fraudulent when it is actually fraudulent. A transaction like T134 could be fraudulent but the model won’t recognize it.
+
+Why is high recall important?
+• For this model high recall is more important because it can flag all the possible accounts and the human side is to conduct the investigation to make sure.
+
+What can produce false outputs?
+• In Transaction ID T3 under the time of transaction and location feature the data is missing
+
+Can this model overfit?
+• There can be outliers in the data that make it overfit, if it learns the data too precisely for example under Transaction ID 167 the transaction amount is an outlier.
+
+What are reasons I trust and do not trust this model?
+• I would trust the models' predictions based on the quality of data, if the quality of data is good, I would trust the model however the model can still make mistakes therefore the prediction won't be 100% trustworthy. I would have a human element for the predictions to make me fully trust the model.
