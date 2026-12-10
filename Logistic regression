@@ -1,0 +1,329 @@
+from google.colab import drive
+drive.mount('/content/drive')
+Mounted at /content/drive
+# ------------------------------------------------------------
+# STEP 2: Import Libraries
+# ------------------------------------------------------------
+import pandas as pd
+import numpy as np
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import (
+accuracy_score,
+confusion_matrix,
+classification_report
+)
+# ------------------------------------------------------------
+# STEP 3: Load the Kaggle Dataset
+# ------------------------------------------------------------
+file_path = "/content/drive/MyDrive/Dataset/FraudDetectionDataset.csv"
+df = pd.read_csv(file_path)
+print("Dataset loaded successfully!")
+print("Number of rows:", len(df))
+print("Number of columns:", len(df.columns))
+Dataset loaded successfully!
+Number of rows: 51000
+Number of columns: 12
+# ------------------------------------------------------------
+# STEP 4: Look at the Dataset
+# ------------------------------------------------------------
+print(df.head())
+ Transaction_ID User_ID Transaction_Amount Transaction_Type \
+0 T1 4174 1292.76 ATM Withdrawal 
+1 T2 4507 1554.58 ATM Withdrawal 
+2 T3 1860 2395.02 ATM Withdrawal 
+3 T4 2294 100.10 Bill Payment 
+4 T5 2130 1490.50 POS Payment 
+ Time_of_Transaction Device_Used Location \
+0 16.0 Tablet San Francisco 
+1 13.0 Mobile New York 
+2 NaN Mobile NaN 
+3 15.0 Desktop Chicago 
+4 19.0 Mobile San Francisco 
+12/10/26, 3:22 PM Copy of Fraud Detection.ipynb - Colab
+https://colab.research.google.com/drive/1lWAMPON0HCAltY3F0lGgoRIaVTLKxSNp?usp=sharing#scrollTo=qSpNxSM8r_6H&printMode=true 1/8
+ Previous_Fraudulent_Transactions Account_Age \
+0 0 119 
+1 4 79 
+2 3 115 
+3 4 3 
+4 2 57 
+ Number_of_Transactions_Last_24H Payment_Method Fraudulent 
+0 13 Debit Card 0 
+1 3 Credit Card 0 
+2 9 NaN 0 
+3 4 UPI 0 
+4 7 Credit Card 0 
+---------------------------------------------------------------------------
+NameError Traceback (most recent call last)
+/tmp/ipykernel_2510/3190591361.py in <cell line: 0>()
+----> 1 print(df.columns)
+NameError: name 'df' is not defined
+print(df.columns)
+# ------------------------------------------------------------
+# STEP 5: Understand the Dataset
+# ------------------------------------------------------------
+print(df.info())
+<class 'pandas.core.frame.DataFrame'>
+RangeIndex: 51000 entries, 0 to 50999
+Data columns (total 12 columns):
+ # Column Non-Null Count Dtype 
+--- ------ -------------- ----- 
+ 0 Transaction_ID 51000 non-null object 
+ 1 User_ID 51000 non-null int64 
+ 2 Transaction_Amount 48480 non-null float64
+ 3 Transaction_Type 51000 non-null object 
+ 4 Time_of_Transaction 48448 non-null float64
+ 5 Device_Used 48527 non-null object 
+ 6 Location 48453 non-null object 
+ 7 Previous_Fraudulent_Transactions 51000 non-null int64 
+ 8 Account_Age 51000 non-null int64 
+ 9 Number_of_Transactions_Last_24H 51000 non-null int64 
+ 10 Payment_Method 48531 non-null object 
+ 11 Fraudulent 51000 non-null int64 
+dtypes: float64(2), int64(5), object(5)
+memory usage: 4.7+ MB
+None
+print(df.describe())
+ User_ID Transaction_Amount Time_of_Transaction \
+count 51000.000000 48480.000000 48448.000000 
+mean 3005.110176 2996.249784 11.488400 
+std 1153.121107 5043.932555 6.922954 
+min 1000.000000 5.030000 0.000000 
+25% 2007.000000 1270.552500 5.000000 
+50% 2996.000000 2524.100000 12.000000 
+75% 4006.000000 3787.240000 17.000000 
+12/10/26, 3:22 PM Copy of Fraud Detection.ipynb - Colab
+https://colab.research.google.com/drive/1lWAMPON0HCAltY3F0lGgoRIaVTLKxSNp?usp=sharing#scrollTo=qSpNxSM8r_6H&printMode=true 2/8
+max 4999.000000 49997.800000 23.000000 
+ Previous_Fraudulent_Transactions Account_Age \
+count 51000.000000 51000.000000 
+mean 1.995725 60.033902 
+std 1.415150 34.384131 
+min 0.000000 1.000000 
+25% 1.000000 30.000000 
+50% 2.000000 60.000000 
+75% 3.000000 90.000000 
+max 4.000000 119.000000 
+ Number_of_Transactions_Last_24H Fraudulent 
+count 51000.000000 51000.000000 
+mean 7.495588 0.049216 
+std 4.020080 0.216320 
+min 1.000000 0.000000 
+25% 4.000000 0.000000 
+50% 7.000000 0.000000 
+75% 11.000000 0.000000 
+max 14.000000 1.000000 
+We want to predict:
+Survived
+0 = No fraud Detected 1 = Fraudulent
+Account_Age Transaction_Amount Previous_Fraudulent_Transactions Number_of_Transactions_Last_24H
+Time_of_Transaction
+# ------------------------------------------------------------
+# STEP 6: Select Features and Target
+# ------------------------------------------------------------
+features = [
+"Account_Age",
+"Transaction_Amount",
+"Previous_Fraudulent_Transactions",
+"Number_of_Transactions_Last_24H",
+"Time_of_Transaction"
+]
+X = df[features]
+y = df["Fraudulent"]
+print("Features:")
+print(X.head())
+print("\nTarget:")
+print(y.head())
+Features:
+ Account_Age Transaction_Amount Previous_Fraudulent_Transactions \
+0 119 1292.76 0 
+1 79 1554.58 4 
+2 115 2395.02 3 
+3 3 100.10 4 
+4 57 1490.50 2 
+ Number_of_Transactions_Last_24H Time_of_Transaction 
+12/10/26, 3:22 PM Copy of Fraud Detection.ipynb - Colab
+https://colab.research.google.com/drive/1lWAMPON0HCAltY3F0lGgoRIaVTLKxSNp?usp=sharing#scrollTo=qSpNxSM8r_6H&printMode=true 3/8
+0 13 16.0 
+1 3 13.0 
+2 9 NaN 
+3 4 15.0 
+4 7 19.0 
+Target:
+0 0
+1 0
+2 0
+3 0
+4 0
+Name: Fraudulent, dtype: int64
+# ------------------------------------------------------------
+# STEP 7: Check for Missing Values
+# ------------------------------------------------------------
+print(X.isnull().sum())
+Account_Age 0
+Transaction_Amount 2520
+Previous_Fraudulent_Transactions 0
+Number_of_Transactions_Last_24H 0
+Time_of_Transaction 2552
+dtype: int64
+# ------------------------------------------------------------
+# STEP 8: Handle Missing Values
+# ------------------------------------------------------------
+X = X.copy()
+X["Transaction_Amount"] = X["Transaction_Amount"].fillna(X["Transaction_Amount"].median())
+X["Time_of_Transaction"] = X["Time_of_Transaction"].fillna(X["Time_of_Transaction"].median())
+print("Missing values after cleaning:")
+print(X.isnull().sum())
+Missing values after cleaning:
+Account_Age 0
+Transaction_Amount 0
+Previous_Fraudulent_Transactions 0
+Number_of_Transactions_Last_24H 0
+Time_of_Transaction 0
+dtype: int64
+# ------------------------------------------------------------
+# STEP 9: Split Data into Training and Testing Sets
+# ------------------------------------------------------------
+X_train, X_test, y_train, y_test = train_test_split(
+X,
+y,
+test_size=0.20,
+random_state=42
+)
+print("Training data:", len(X_train))
+print("Testing data:", len(X_test))
+12/10/26, 3:22 PM Copy of Fraud Detection.ipynb - Colab
+https://colab.research.google.com/drive/1lWAMPON0HCAltY3F0lGgoRIaVTLKxSNp?usp=sharing#scrollTo=qSpNxSM8r_6H&printMode=true 4/8
+Training data: 40800
+Testing data: 10200
+# ------------------------------------------------------------
+# STEP 10: Create Logistic Regression Model
+# ------------------------------------------------------------
+model = LogisticRegression(max_iter=1000)
+print(model)
+LogisticRegression(max_iter=1000)
+# ------------------------------------------------------------
+# STEP 11: Train the Model
+# ------------------------------------------------------------
+model.fit(X_train, y_train)
+print("Model training completed!")
+Model training completed!
+fit() is where the machine learning happens. The model looks at Features + Known Answers ↓ Learn
+patterns ↓ Logistic Model
+# ------------------------------------------------------------
+# STEP 12: Make Predictions
+# ------------------------------------------------------------
+y_pred = model.predict(X_test)
+print("Predictions:")
+print(y_pred[:20])
+Predictions:
+[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0]
+# ------------------------------------------------------------
+# STEP 13: Calculate Accuracy
+# ------------------------------------------------------------
+accuracy = accuracy_score(y_test, y_pred)
+print("Accuracy:", accuracy)
+print("Accuracy percentage:", accuracy * 100, "%")
+Accuracy: 0.9498039215686275
+Accuracy percentage: 94.98039215686275 %
+# ------------------------------------------------------------
+# STEP 14: Confusion Matrix
+# ------------------------------------------------------------
+cm = confusion_matrix(y_test, y_pred)
+12/10/26, 3:22 PM Copy of Fraud Detection.ipynb - Colab
+https://colab.research.google.com/drive/1lWAMPON0HCAltY3F0lGgoRIaVTLKxSNp?usp=sharing#scrollTo=qSpNxSM8r_6H&printMode=true 5/8
+print("Confusion Matrix:")
+print(cm)
+Confusion Matrix:
+[[9688 0]
+ [ 512 0]]
+ACTUAL
+0 1
+PREDICT 0 Correct Wrong 1 Wrong Correct
+# ------------------------------------------------------------
+# STEP 15: Classification Report
+# ------------------------------------------------------------
+print(classification_report(y_test, y_pred))
+ precision recall f1-score support
+ 0 0.95 1.00 0.97 9688
+ 1 0.00 0.00 0.00 512
+ accuracy 0.95 10200
+ macro avg 0.47 0.50 0.49 10200
+weighted avg 0.90 0.95 0.93 10200
+/usr/local/lib/python3.13/dist-packages/sklearn/metrics/_classification.py:1565: UndefinedMetricW
+ _warn_prf(average, modifier, f"{metric.capitalize()} is", len(result))
+/usr/local/lib/python3.13/dist-packages/sklearn/metrics/_classification.py:1565: UndefinedMetricW
+ _warn_prf(average, modifier, f"{metric.capitalize()} is", len(result))
+/usr/local/lib/python3.13/dist-packages/sklearn/metrics/_classification.py:1565: UndefinedMetricW
+ _warn_prf(average, modifier, f"{metric.capitalize()} is", len(result))
+# ------------------------------------------------------------
+# STEP 16: Predict Probabilities
+# ------------------------------------------------------------
+probabilities = model.predict_proba(X_test)
+print(probabilities[:10])
+[[0.95078476 0.04921524]
+ [0.95258109 0.04741891]
+ [0.95066565 0.04933435]
+ [0.95193439 0.04806561]
+ [0.95188841 0.04811159]
+ [0.94959473 0.05040527]
+ [0.95313973 0.04686027]
+ [0.95398387 0.04601613]
+ [0.951536 0.048464 ]
+ [0.9510025 0.0489975 ]]
+# ------------------------------------------------------------
+# STEP 17: Predict a New Passenger
+# ------------------------------------------------------------
+new_passenger = pd.DataFrame({
+"Account_Age": [6],
+12/10/26, 3:22 PM Copy of Fraud Detection.ipynb - Colab
+https://colab.research.google.com/drive/1lWAMPON0HCAltY3F0lGgoRIaVTLKxSNp?usp=sharing#scrollTo=qSpNxSM8r_6H&printMode=true 6/8
+"Transaction_Amount": [2000],
+"Previous_Fraudulent_Transactions": [0],
+"Number_of_Transactions_Last_24H": [5],
+"Time_of_Transaction": [150]
+})
+prediction = model.predict(new_passenger)
+probability = model.predict_proba(new_passenger)
+print("Prediction:", prediction)
+print("No Fraud Detected:",
+probability[0][0])
+print("Fraudulent:",
+probability[0][1])
+Prediction: [0]
+No Fraud Detected: 0.905653100064306
+Fraudulent: 0.094346899935694
+# ------------------------------------------------------------
+# STEP 18: Human-Friendly Prediction
+# ------------------------------------------------------------
+if prediction[0] == 1:
+print("The model predicts: FRAUDULENT")
+else:
+print("The model predicts: NO FRUAD")
+The model predicts: NO FRUAD
+# ------------------------------------------------------------
+# STEP 19: Examine Model Coefficients
+# ------------------------------------------------------------
+coefficients = pd.DataFrame({
+"Feature": features,
+"Coefficient": model.coef_[0]
+})
+print(coefficients)
+ Feature Coefficient
+0 Account_Age 0.000688
+1 Transaction_Amount 0.000006
+2 Previous_Fraudulent_Transactions -0.002104
+3 Number_of_Transactions_Last_24H -0.005642
+4 Time_of_Transaction 0.005277
+1. my model predected if fraud is dectected in a transaction or not
+2. precision recall f1-score support
+Reflection
+12/10/26, 3:22 PM Copy of Fraud Detection.ipynb - Colab
+https://colab.research.google.com/drive/1lWAMPON0HCAltY3F0lGgoRIaVTLKxSNp?usp=sharing#scrollTo=qSpNxSM8r_6H&printMode=true 7/8
+0 0.95 1.00 0.97 9688
+1 0.00 0.00 0.00 512
+accuracy 0.95 10200
+3. majority of the the data results show true positivesand there are some cases where the model got it
+incorrect
+4. one limitation is that there might be new trends that this model wont perdic
