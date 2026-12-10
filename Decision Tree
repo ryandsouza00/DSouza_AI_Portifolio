@@ -1,0 +1,179 @@
+from google.colab import drive
+drive.mount('/content/drive')
+Drive already mounted at /content/drive; to attempt to forcibly remount, call drive.mount("/content/drive", force_remount=True).
+import pandas as pd
+import numpy as np
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.metrics import (
+accuracy_score,
+confusion_matrix,
+classification_report,
+precision_score,
+recall_score
+)
+# ------------------------------------------------------------
+# STEP 3: Load the Kaggle Dataset
+# ------------------------------------------------------------
+file_path = "/content/drive/My Drive/Dataset/FraudDetectionDataset.csv"
+df = pd.read_csv(file_path)
+print("Dataset loaded successfully!")
+print("Number of rows:", len(df))
+print("Number of columns:", len(df.columns))
+Dataset loaded successfully!
+Number of rows: 51000
+Number of columns: 12
+# -----------------------------------
+# 1. Load the Kaggle dataset
+# ------------------------------------
+df = pd.read_csv(file_path)
+print(df.head())
+# -----------------------------------
+# 2. Select Features
+# -----------------------------------
+X = df[["Transaction_Amount", "Account_Age", "Number_of_Transactions_Last_24H"]]
+# -----------------------------------
+# 3. Select Target
+# -----------------------------------
+y = df["Fraudulent"]
+# -----------------------------------
+# 4. Handle Missing Values
+# -----------------------------------
+# -----------------------------------
+# 5. Split the Data
+# -----------------------------------
+X_train, X_test, y_train, y_test = train_test_split(
+12/10/26, 3:24 PM Copy of fraud detection Decision Tree.ipynb - Colab
+https://colab.research.google.com/drive/1eNSn-cMvkzaO5pEMh9sEAl_qcFKIDyJQ?usp=sharing#printMode=true 1/4
+X,
+y,
+test_size=0.4,
+random_state=42,
+stratify = y
+)
+# -----------------------------------
+# 6. Create Decision Tree
+# -----------------------------------
+model = DecisionTreeClassifier(
+max_depth=10,
+random_state=42
+)
+# -----------------------------------
+# 7. Train the Model
+# -----------------------------------
+model.fit(X_train, y_train)
+# -----------------------------------
+# 8. Make Predictions
+# -----------------------------------
+y_pred = model.predict(X_test)
+# -----------------------------------
+# 9. Accuracy
+# -----------------------------------
+accuracy = accuracy_score(y_test, y_pred)
+print("\nAccuracy:", accuracy)
+# -----------------------------------
+# 10. Confusion Matrix
+# -----------------------------------
+cm = confusion_matrix(y_test, y_pred)
+print("\nConfusion Matrix:")
+print(cm)
+# -----------------------------------
+# 11. Precision
+precision = precision_score(y_test, y_pred)
+print("\nPrecision:", precision)
+# -----------------------------------
+# 12. Recall
+# -----------------------------------
+recall = recall_score(y_test, y_pred)
+print("\nRecall:", recall)
+# -----------------------------------
+# 13. Predict a New Passenger
+# -----------------------------------
+new_passenger_data = {
+'Transaction_Amount': [800],
+'Account_Age': [5],
+'Number_of_Transactions_Last_24H': [60]
+12/10/26, 3:24 PM Copy of fraud detection Decision Tree.ipynb - Colab
+https://colab.research.google.com/drive/1eNSn-cMvkzaO5pEMh9sEAl_qcFKIDyJQ?usp=sharing#printMode=true 2/4
+}
+new_passenger_df = pd.DataFrame(new_passenger_data)
+prediction = model.predict(new_passenger_df)
+if prediction[0] == 1:
+print("\nPrediction: Not Fraud")
+else:
+print("\nPrediction: Fraudulent")
+ Transaction_ID User_ID Transaction_Amount Transaction_Type \
+0 T1 4174 1292.76 ATM Withdrawal 
+1 T2 4507 1554.58 ATM Withdrawal 
+2 T3 1860 2395.02 ATM Withdrawal 
+3 T4 2294 100.10 Bill Payment 
+4 T5 2130 1490.50 POS Payment 
+ Time_of_Transaction Device_Used Location \
+0 16.0 Tablet San Francisco 
+1 13.0 Mobile New York 
+2 NaN Mobile NaN 
+3 15.0 Desktop Chicago 
+4 19.0 Mobile San Francisco 
+ Previous_Fraudulent_Transactions Account_Age \
+0 0 119 
+1 4 79 
+2 3 115 
+3 4 3 
+4 2 57 
+ Number_of_Transactions_Last_24H Payment_Method Fraudulent 
+0 13 Debit Card 0 
+1 3 Credit Card 0 
+2 9 NaN 0 
+3 4 UPI 0 
+4 7 Credit Card 0 
+Accuracy: 0.9489705882352941
+Confusion Matrix:
+[[19353 43]
+ [ 998 6]]
+Precision: 0.12244897959183673
+Recall: 0.00597609561752988
+Prediction: Fraudulent
+print(y_test.value_counts())
+print(pd.Series(y_pred).value_counts())
+Fraudulent
+0 9698
+1 502
+Name: count, dtype: int64
+0 10200
+Name: count, dtype: int64
+By setting class_weight='balanced' , we force the Decision Tree to pay extra attention to the minority class (Fraudulent transactions).
+keyboard_arrow_down Fixing Class Imbalance with Balanced Class Weights
+from sklearn.metrics import classification_report
+# 1. Re-initialize the model with balanced class weights
+balanced_model = DecisionTreeClassifier(
+max_depth=5,
+class_weight='balanced',
+random_state=42
+)
+# 2. Train the model
+balanced_model.fit(X_train, y_train)
+# 3. Predict on the test set
+
+y_pred_balanced = balanced_model.predict(X_test)
+# 4. Check new performance metrics
+print("--- Confusion Matrix (Balanced Model) ---")
+print(confusion_matrix(y_test, y_pred_balanced))
+print("\n--- Classification Report ---")
+print(classification_report(y_test, y_pred_balanced, target_names=['Not Fraud', 'Fraudulent']))
+--- Confusion Matrix (Balanced Model) ---
+[[5593 4105]
+ [ 296 206]]
+--- Classification Report ---
+ precision recall f1-score support
+ Not Fraud 0.95 0.58 0.72 9698
+ Fraudulent 0.05 0.41 0.09 502
+ accuracy 0.57 10200
+ macro avg 0.50 0.49 0.40 10200
+weighted avg 0.91 0.57 0.69 10200
+I selected these features because when monitering accounts these are the features investigators look for if they were provided this
+dataset
+There was no missing data in my dataset
+testing and training data are kept different because one is uded to trian the model b=and the other data the model has not seen so you
+can test the models accuracy. i used 20% to test the model
+Based on the Transaction_Amount,Account_Age, Number_of_Transactions_Last_24H. The account is fraudulent.
+This model perdicts if an account is fraudulent or not but the model will fail if there are new trends to bypass this model.
